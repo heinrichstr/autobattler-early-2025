@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://bi7exi0kapj6e"]
+
+[ext_resource type="Script" uid="uid://1as7pq4j03el" path="res://singletons/scene_reference.gd" id="1_7nicg"]
+
+[node name="SceneReference" type="Node"]
+script = ExtResource("1_7nicg")

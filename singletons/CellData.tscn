@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://5w2bp6k18cur"]
+
+[ext_resource type="Script" uid="uid://bnjq3ew25d3om" path="res://singletons/cell_data.gd" id="1_cdb1s"]
+
+[node name="CellData" type="Node"]
+script = ExtResource("1_cdb1s")

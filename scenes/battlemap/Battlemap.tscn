@@ -1,0 +1,167 @@
+[gd_scene load_steps=24 format=3 uid="uid://jx8uocqudxtv"]
+
+[ext_resource type="Script" uid="uid://xtx4vgtmb6p4" path="res://scenes/battlemap/battlemap.gd" id="1_ihirr"]
+[ext_resource type="Shader" uid="uid://dnah8eg7v13iw" path="res://scenes/battlemap/Battlemap.gdshader" id="1_kwg8p"]
+[ext_resource type="Script" uid="uid://dl223wjxuphgw" path="res://scenes/battlemap/viewport_click_thru.gd" id="2_1ddxb"]
+[ext_resource type="Texture2D" uid="uid://byx78an7eb6yk" path="res://assets/2d/textures/rock_rock_green.png" id="2_6sn7n"]
+[ext_resource type="Script" uid="uid://cm0god23glcvf" path="res://scenes/battlemap/ai_logic.gd" id="2_ihhlc"]
+[ext_resource type="Script" uid="uid://d3qc521rtxole" path="res://scenes/battlemap/turn_log.gd" id="2_n3ghd"]
+[ext_resource type="Script" uid="uid://bbxt1rwm7fmy5" path="res://scenes/battlemap/floor_plain.gd" id="3_im6gj"]
+[ext_resource type="Script" uid="uid://cqpjsw87xg82v" path="res://scenes/battlemap/camera_3d.gd" id="4_8bmvh"]
+[ext_resource type="Script" uid="uid://d1g5dail0pthf" path="res://scenes/battlemap/grid_map.gd" id="6_8bmvh"]
+[ext_resource type="PackedScene" uid="uid://bynayunahc1h1" path="res://scenes/battlemap/tile_maps.tscn" id="6_ihirr"]
+[ext_resource type="Script" uid="uid://cxhd5vobf3lm3" path="res://scenes/battlemap/debug.gd" id="8_wpobl"]
+[ext_resource type="Texture2D" uid="uid://jcydbudaygly" path="res://icon.svg" id="8_x36mo"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_k87be"]
+ground_bottom_color = Color(0.6196, 0.685398, 0.222185, 1)
+
+[sub_resource type="Sky" id="Sky_kwg8p"]
+sky_material = SubResource("ProceduralSkyMaterial_k87be")
+
+[sub_resource type="Environment" id="Environment_6sn7n"]
+background_mode = 2
+sky = SubResource("Sky_kwg8p")
+ambient_light_source = 3
+ambient_light_color = Color(0.40154, 0.699957, 0.915921, 1)
+reflected_light_source = 2
+fog_light_color = Color(0.492169, 0.571157, 0.545165, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_im6gj"]
+noise_type = 2
+seed = 8
+frequency = 0.0035
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_wdm13"]
+seamless = true
+noise = SubResource("FastNoiseLite_im6gj")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6sn7n"]
+render_priority = 0
+shader = ExtResource("1_kwg8p")
+shader_parameter/albedo_tex = ExtResource("2_6sn7n")
+shader_parameter/noise_tex = SubResource("NoiseTexture2D_wdm13")
+shader_parameter/max_height = 7.396
+shader_parameter/noise_strength = 11.429
+shader_parameter/recalc_normal = true
+shader_parameter/sample_distance = 0.01
+
+[sub_resource type="QuadMesh" id="QuadMesh_im6gj"]
+material = SubResource("ShaderMaterial_6sn7n")
+size = Vector2(512, 512)
+subdivide_width = 256
+subdivide_depth = 256
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8bmvh"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ihirr"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x36mo"]
+albedo_texture = ExtResource("8_x36mo")
+billboard_mode = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wpobl"]
+height = 30.0
+
+[node name="Battlemap" type="Node3D"]
+script = ExtResource("1_ihirr")
+
+[node name="AiLogic" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_ihhlc")
+
+[node name="TurnLog" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_n3ghd")
+
+[node name="ViewportClickThru" type="SubViewportContainer" parent="."]
+offset_left = 1290.0
+offset_top = 750.0
+offset_right = 3390.0
+offset_bottom = 1850.0
+scale = Vector2(0.3, 0.3)
+size_flags_horizontal = 10
+size_flags_vertical = 10
+script = ExtResource("2_1ddxb")
+
+[node name="2DView" type="SubViewport" parent="ViewportClickThru"]
+handle_input_locally = false
+use_taa = true
+physics_object_picking = true
+size = Vector2i(2100, 1100)
+render_target_update_mode = 4
+
+[node name="TileMaps" parent="ViewportClickThru/2DView" instance=ExtResource("6_ihirr")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_6sn7n")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.526184, 0.850371, 0, -0.850371, 0.526184, 0, 24.9614, 0)
+shadow_enabled = true
+
+[node name="FloorPlain" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+mesh = SubResource("QuadMesh_im6gj")
+script = ExtResource("3_im6gj")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(-3.72077e-08, 0.942501, -0.334202, 2.29406e-08, 0.334202, 0.942501, 1, 2.74015e-08, -3.40564e-08, -42.6044, 50.9304, 0)
+current = true
+script = ExtResource("4_8bmvh")
+
+[node name="3DView" type="SubViewport" parent="."]
+msaa_3d = 2
+use_taa = true
+
+[node name="GridMap" type="Node3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+script = ExtResource("6_8bmvh")
+tile_dimensions = Vector2i(32, 16)
+overall_size = Vector2(200, 100)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="GridMap"]
+material_override = SubResource("StandardMaterial3D_8bmvh")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_ihirr")
+
+[node name="Debug" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -15.4122, 0)
+material_override = SubResource("StandardMaterial3D_x36mo")
+texture = ExtResource("8_x36mo")
+script = ExtResource("8_wpobl")
+
+[node name="Label3D" type="Label3D" parent="Debug"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+billboard = 1
+font_size = 150
+outline_size = 30
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("CylinderMesh_wpobl")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, 100)
+mesh = SubResource("CylinderMesh_wpobl")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -100)
+mesh = SubResource("CylinderMesh_wpobl")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -100)
+mesh = SubResource("CylinderMesh_wpobl")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, 100)
+mesh = SubResource("CylinderMesh_wpobl")
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Entities" type="Node3D" parent="."]
